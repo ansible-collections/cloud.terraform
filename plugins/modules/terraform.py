@@ -591,7 +591,7 @@ def main() -> None:
                 destroy=state == "absent",
                 state_args=get_state_args(state_file),
                 variables_args=variables_args,
-                lock=module.params.get("lock", True),
+                lock=module.params.get("lock"),
                 lock_timeout=module.params.get("lock_timeout"),
             )
 
