@@ -137,7 +137,7 @@ class TerraformCommands:
     ) -> Tuple[bool, bool, str, str]:
         command = [
             "plan",
-            "-lock={0}".format("true" if lock else "false"),
+            f"-lock={'true' if lock else 'false'}",
             "-input=false",
             "-no-color",
             "-detailed-exitcode",
