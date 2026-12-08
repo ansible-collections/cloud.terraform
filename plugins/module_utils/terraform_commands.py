@@ -143,7 +143,7 @@ class TerraformCommands:
             "-detailed-exitcode",
         ]
         if lock_timeout is not None:
-            command.append("-lock-timeout={0}s".format(lock_timeout))
+            command.append(f"-lock-timeout={lock_timeout}s")
         command.extend(["-out", target_plan_file_path])
         for t in targets:
             command.extend(["-target", t])
