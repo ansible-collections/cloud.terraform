@@ -1,0 +1,3 @@
+bugfixes:
+  - terraform - honor ``lock`` and ``lock_timeout`` during ``terraform plan`` / check mode instead of always passing ``-lock=true``
+    (https://github.com/ansible-collections/cloud.terraform/pull/216).
