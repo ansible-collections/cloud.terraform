@@ -13,4 +13,27 @@ on:
 
 jobs:
   sanity-tests:
-    uses: ansible-network/github_actions/.github/workflows/sanity.yml@main
+    uses: ansible-network/github_actions/.github/workflows/sanity.yml@38b45197e14346c2e1b9d4bca048d0ff8c29a9b2  # committed on Nov 23, 2026
+    with:
+      # The collection requires ansible-core >= 2.18 and Python >= 3.11, so drop
+      # stable-2.16/stable-2.17 and Python 3.10 from the reusable workflow matrix,
+      # then keep only the control node Python versions each release supports:
+      #   2.18 and 2.19 support Python 3.11-3.13
+      #   2.20 and 2.21 support Python 3.12-3.14
+      #   2.22 supports Python 3.13-3.15 (3.15 is not in the matrix yet)
+      #   milestone and devel are 2.23
+      # https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-core-support-matrix
+      matrix_exclude: >-
+        [
+          {"python-version": "3.10"},
+          {"ansible-version": "stable-2.16"},
+          {"ansible-version": "stable-2.17"},
+          {"ansible-version": "stable-2.18", "python-version": "3.14"},
+          {"ansible-version": "stable-2.19", "python-version": "3.14"},
+          {"ansible-version": "stable-2.20", "python-version": "3.11"},
+          {"ansible-version": "stable-2.21", "python-version": "3.11"},
+          {"ansible-version": "stable-2.22", "python-version": "3.11"},
+          {"ansible-version": "stable-2.22", "python-version": "3.12"},
+          {"ansible-version": "devel", "python-version": "3.11"},
+          {"ansible-version": "devel", "python-version": "3.12"}
+        ]

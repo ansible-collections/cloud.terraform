@@ -10,7 +10,7 @@ cloud.terraform is intended to support similar automation capabilities consisten
 
 ### Ansible version compatibility
 
-This collection requires Ansible Core 2.15 or later and thus Python 3.9 or later.
+This collection requires Ansible Core 2.18 or later and thus Python 3.11 or later.
 
 ## Included content
 <!--start collection content-->

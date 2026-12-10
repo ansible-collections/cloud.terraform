@@ -17,32 +17,34 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # The collection requires ansible-core >= 2.18, so only 2.18 and later are tested.
+        # `target-python-version` below is the *target* Python, whose supported range is
+        # wider than the control node one:
+        #   2.18 supports target Python 3.8-3.13
+        #   2.20 supports target Python 3.9-3.14
+        #   2.21 supports target Python 3.9-3.14
+        #   2.22 supports target Python 3.9-3.15
+        # https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html#ansible-core-support-matrix
         ansible:
-          - stable-2.14
-          - stable-2.15
-          - stable-2.16
+          - stable-2.18
+          - stable-2.20
+          - stable-2.21
+          - stable-2.22
           - milestone
           - devel
         python:
-          - '3.9'
-          - '3.10'
           - '3.11'
           - '3.12'
+          - '3.13'
+          - '3.14'
         exclude:
-          - ansible: stable-2.14
-            python: '3.12'
-          - ansible: stable-2.15
-            python: '3.12'
-          - ansible: stable-2.16
-            python: '3.9'
-          - ansible: milestone
-            python: '3.9'
-          - ansible: devel
-            python: '3.9'
+          # 2.18 does not support Python 3.14
+          - ansible: stable-2.18
+            python: '3.14'
     continue-on-error: ${{ matrix.ansible == 'devel' }}
     steps:
       - name: Perform unit testing
-        uses: ansible-community/ansible-test-gh-action@release/v1
+        uses: ansible-community/ansible-test-gh-action@6ded727edb598e670ac056a8e680ca4050bac0a3  # v1.18.0, committed on Jun 23, 2026
         with:
           ansible-core-version: ${{ matrix.ansible }}
           testing-type: units
