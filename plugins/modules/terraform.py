@@ -313,7 +313,6 @@ import tempfile
 from typing import List
 
 from ansible.module_utils.basic import AnsibleModule
-from ansible.module_utils.six import integer_types
 from ansible_collections.cloud.terraform.plugins.module_utils.errors import TerraformError, TerraformWarning
 from ansible_collections.cloud.terraform.plugins.module_utils.models import (
     TerraformModuleResource,
