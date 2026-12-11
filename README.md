@@ -17,20 +17,20 @@ This collection requires Ansible Core 2.18 or later and thus Python 3.11 or late
 ### Inventory plugins
 Name | Description
 --- | ---
-[cloud.terraform.terraform_provider](https://github.com/ansible-collections/cloud.terraform/blob/main/docs/cloud.terraform.terraform_provider_inventory.rst)|Builds an inventory from Terraform state file.
-[cloud.terraform.terraform_state](https://github.com/ansible-collections/cloud.terraform/blob/main/docs/cloud.terraform.terraform_state_inventory.rst)|Builds an inventory from resources created by cloud providers.
+[cloud.terraform.terraform_provider](https://github.com/ansible-collections/cloud.terraform/blob/stable-5/docs/cloud.terraform.terraform_provider_inventory.rst)|Builds an inventory from Terraform state file.
+[cloud.terraform.terraform_state](https://github.com/ansible-collections/cloud.terraform/blob/stable-5/docs/cloud.terraform.terraform_state_inventory.rst)|Builds an inventory from resources created by cloud providers.
 
 ### Lookup plugins
 Name | Description
 --- | ---
-[cloud.terraform.tf_output](https://github.com/ansible-collections/cloud.terraform/blob/main/docs/cloud.terraform.tf_output_lookup.rst)|Reads state file outputs.
+[cloud.terraform.tf_output](https://github.com/ansible-collections/cloud.terraform/blob/stable-5/docs/cloud.terraform.tf_output_lookup.rst)|Reads state file outputs.
 
 ### Modules
 Name | Description
 --- | ---
-[cloud.terraform.plan_stash](https://github.com/ansible-collections/cloud.terraform/blob/main/docs/cloud.terraform.plan_stash_module.rst)|Handle the base64 encoding or decoding of a terraform plan file
-[cloud.terraform.terraform](https://github.com/ansible-collections/cloud.terraform/blob/main/docs/cloud.terraform.terraform_module.rst)|Manages a Terraform deployment (and plans)
-[cloud.terraform.terraform_output](https://github.com/ansible-collections/cloud.terraform/blob/main/docs/cloud.terraform.terraform_output_module.rst)|Returns Terraform module outputs.
+[cloud.terraform.plan_stash](https://github.com/ansible-collections/cloud.terraform/blob/stable-5/docs/cloud.terraform.plan_stash_module.rst)|Handle the base64 encoding or decoding of a terraform plan file
+[cloud.terraform.terraform](https://github.com/ansible-collections/cloud.terraform/blob/stable-5/docs/cloud.terraform.terraform_module.rst)|Manages a Terraform deployment (and plans)
+[cloud.terraform.terraform_output](https://github.com/ansible-collections/cloud.terraform/blob/stable-5/docs/cloud.terraform.terraform_output_module.rst)|Returns Terraform module outputs.
 
 <!--end collection content-->
 
@@ -162,7 +162,7 @@ ansible-doc --list | grep cloud.terraform | cut -d " " -f 1 | xargs -I {} antsib
 ## Contributing to this collection
 
 We welcome community contributions to this collection. If you find problems, please open an issue or create a PR against this collection repository.
-See [CONTRIBUTING.md](https://github.com/ansible-collections/cloud.terraform/blob/main/CONTRIBUTING.md) for more details.
+See [CONTRIBUTING.md](https://github.com/ansible-collections/cloud.terraform/blob/stable-5/CONTRIBUTING.md) for more details.
 
 ## Support
 
@@ -171,7 +171,7 @@ If a support case cannot be opened with Red Hat and the collection has been obta
 
 ## Release Notes
 
-See the [raw generated changelog](https://github.com/ansible-collections/cloud.terraform/blob/main/CHANGELOG.rst).
+See the [raw generated changelog](https://github.com/ansible-collections/cloud.terraform/blob/stable-5/CHANGELOG.rst).
 
 
 ## Related Information
@@ -183,5 +183,5 @@ See the [raw generated changelog](https://github.com/ansible-collections/cloud.t
 
 GNU General Public License v3.0 or later.
 
-See [LICENSE](https://github.com/ansible-collections/cloud.terraform/blob/main/LICENSE) to see the full text.
+See [LICENSE](https://github.com/ansible-collections/cloud.terraform/blob/stable-5/LICENSE) to see the full text.
 
