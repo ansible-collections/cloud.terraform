@@ -14,11 +14,9 @@ description:
        resource information back into Ansible.
 options:
   state:
-    choices: ['present', 'absent', 'planned']
+    choices: ['present', 'absent']
     description:
       - Goal state of given stage/project.
-      - Option `planned` is deprecated.
-        Its function is equivalent to running the module in check mode.
     type: str
     default: present
     version_added: 1.0.0
@@ -69,7 +67,7 @@ options:
   plan_file:
     description:
       - The path to a Terraform plan file to apply or generate.
-      - When 'check_mode' is set to C(True) or I(state=planned), a Terraform plan file will be generated and
+      - When 'check_mode' is set to C(True), a Terraform plan file will be generated and
         saved into the specified location.
       - When 'check_mode' is set to I(False) and I(state) is set to either C(present) or C(absent),
         The existing Terraform plan file will be applied.
@@ -464,7 +462,7 @@ def main() -> None:
             plugin_paths=dict(type="list", elements="path"),
             workspace=dict(type="str"),
             purge_workspace=dict(type="bool", default=False),
-            state=dict(default="present", choices=["present", "absent", "planned"]),
+            state=dict(default="present", choices=["present", "absent"]),
             variables=dict(type="dict"),
             complex_vars=dict(type="bool", default=False),
             variables_files=dict(aliases=["variables_file"], type="list", elements="path"),
@@ -482,7 +480,6 @@ def main() -> None:
             parallelism=dict(type="int"),
             provider_upgrade=dict(type="bool", default=False),
         ),
-        required_if=[("state", "planned", ["plan_file"])],
         supports_check_mode=True,
     )
 
@@ -505,24 +502,12 @@ def main() -> None:
     provider_upgrade = module.params.get("provider_upgrade")
     state = module.params.get("state")
 
-    if state == "planned":
-        computed_check_mode = True
-        computed_state = "present"
-        module.deprecate(
-            'The value `planned` for the parameter "state" is deprecated. This will be an error in the future',
-            version="6.0.0",
-            collection_name="cloud.terraform",
-        )
-    else:
-        computed_check_mode = module.check_mode
-        computed_state = state
-
     if bin_path is not None:
         terraform_binary = bin_path
     else:
         terraform_binary = module.get_bin_path("terraform", required=True)
 
-    terraform = TerraformCommands(module.run_command, project_path, terraform_binary, computed_check_mode, workspace)
+    terraform = TerraformCommands(module.run_command, project_path, terraform_binary, module.check_mode, workspace)
 
     checked_version = terraform.version()
 
@@ -582,9 +567,8 @@ def main() -> None:
             for f in variables_files:
                 variables_args.extend(["-var-file", f])
 
-        # only use an existing plan file if we're not in the deprecated "planned" mode
-        # or if check_mode is set to False
-        if plan_file and not computed_check_mode:
+        # only use an existing plan file if check_mode is set to False
+        if plan_file and not module.check_mode:
             if not any([os.path.isfile(project_path + "/" + plan_file), os.path.isfile(plan_file)]):
                 raise TerraformError('Could not find plan_file "{0}", check the path and try again.'.format(plan_file))
 
@@ -607,7 +591,7 @@ def main() -> None:
                 lock_timeout=module.params.get("lock_timeout"),
             )
 
-            if computed_state == "present" and plan_result_any_destroyed and check_destroy:
+            if state == "present" and plan_result_any_destroyed and check_destroy:
                 raise TerraformError(
                     "Aborting command because it would destroy some resources. "
                     "Consider switching the 'check_destroy' to false to suppress this error"
@@ -639,12 +623,12 @@ def main() -> None:
                 needs_application=plan_file_needs_application,
             )
         except TerraformError as e:
-            if not computed_check_mode:
+            if not module.check_mode:
                 if workspace_ctx.current != workspace:
                     terraform.workspace(WorkspaceCommand.SELECT, workspace_ctx.current)
             raise e
 
-        if not computed_check_mode:
+        if not module.check_mode:
             applied_state = terraform.show(state_file)
             if applied_state is not None:
                 applied_state = sanitize_state(applied_state, provider_schemas)
@@ -666,7 +650,7 @@ def main() -> None:
         # Restore the Terraform workspace found when running the module
         if workspace_ctx.current != workspace:
             terraform.workspace(WorkspaceCommand.SELECT, workspace_ctx.current)
-        if computed_state == "absent" and workspace != "default" and purge_workspace is True:
+        if state == "absent" and workspace != "default" and purge_workspace is True:
             terraform.workspace(WorkspaceCommand.DELETE, workspace)
 
         diff = dict(
@@ -677,7 +661,7 @@ def main() -> None:
         module.exit_json(
             changed=plan_file_needs_application,
             diff=diff,
-            state=computed_state,
+            state=state,
             workspace=workspace,
             outputs=outputs,
             stdout=out,
