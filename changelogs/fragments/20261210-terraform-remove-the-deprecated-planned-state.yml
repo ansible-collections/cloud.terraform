@@ -1,3 +1,4 @@
 ---
 breaking_changes:
-  - terraform - removed the deprecated ``planned`` choice from the ``state`` parameter (deprecated in version 1.1.0). Use ``check_mode=true`` instead (https://github.com/ansible-collections/cloud.terraform/pull/229).
+  - terraform - removed the deprecated ``planned`` choice from the ``state`` parameter (deprecated in version 1.1.0).
+    Use ``check_mode=true`` instead (https://github.com/ansible-collections/cloud.terraform/pull/229).
