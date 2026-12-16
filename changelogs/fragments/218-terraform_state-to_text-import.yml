@@ -1,0 +1,5 @@
+---
+bugfixes:
+  - inventory/terraform_state - import ``to_text`` from ``ansible.module_utils.common.text.converters`` instead of
+    ``ansible.module_utils._text``, which is deprecated in ansible-core 2.21 and removed in 2.24
+    (https://github.com/ansible-collections/cloud.terraform/issues/218).

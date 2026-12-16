@@ -515,8 +515,8 @@ from dataclasses import dataclass
 from tempfile import TemporaryDirectory
 from typing import Any, Dict, List, Optional
 
-from ansible.module_utils._text import to_text
 from ansible.module_utils.common import process
+from ansible.module_utils.common.text.converters import to_text
 from ansible.plugins.inventory import Cacheable, Constructable
 from ansible_collections.cloud.terraform.plugins.module_utils.errors import TerraformError, TerraformWarning
 from ansible_collections.cloud.terraform.plugins.module_utils.models import (

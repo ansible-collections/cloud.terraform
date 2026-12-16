@@ -4,6 +4,7 @@
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
 
+import importlib.util
 import json
 import os
 import random
@@ -14,9 +15,10 @@ from unittest.mock import ANY, MagicMock, call
 
 import pytest
 from ansible.inventory.data import InventoryData
-from ansible.module_utils._text import to_text
+from ansible.module_utils.common.text.converters import to_text
 from ansible.plugins.cache import CachePluginAdjudicator
 from ansible.template import Templar
+from ansible_collections.cloud.terraform.plugins.inventory import terraform_state
 from ansible_collections.cloud.terraform.plugins.inventory.terraform_state import (
     PROVIDERS_CONFIG,
     TERRAFORM_STATE_FILE_SUPPORT_VERSION,
@@ -92,6 +94,16 @@ def terraform_backend_config():
         "password = 'test123!'"
         "}"
     )
+
+
+def test_import_has_no_deprecation_warning(mocker):
+    # ansible-core 2.21 deprecates importing from ansible.module_utils._text
+    # and 2.24 removes it, so loading the plugin must not go through it.
+    deprecate = mocker.patch("ansible.module_utils.common.warnings.deprecate")
+    spec = importlib.util.spec_from_file_location("_terraform_state_import_check", terraform_state.__file__)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    deprecate.assert_not_called()
 
 
 class TestParseProviderFromStateFileResource:
