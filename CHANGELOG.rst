@@ -4,6 +4,31 @@ The cloud.terraform collection Release Notes
 
 .. contents:: Topics
 
+v5.0.0
+======
+
+Release Summary
+---------------
+
+This release updates minimum runtime requirements to ansible-core >= 2.18.0 and Python >= 3.11, introduces inventory caching for Terraform state, fixes state locking behavior during plan/check operations, and cleans up legacy dependencies.
+
+Breaking Changes / Porting Guide
+--------------------------------
+
+- Support for ansible-core < 2.18 has been dropped. The collection now requires ansible-core >= 2.18.0 and Python >= 3.11 (https://github.com/ansible-collections/cloud.terraform/pull/223).
+
+Minor Changes
+-------------
+
+- Remove usage of the required argument from ``get_bin_path()`` calls in the tf_output lookup plugin, and the terraform_provider and terraform_state inventory plugins (https://github.com/ansible-collections/cloud.terraform/pull/221).
+- inventory/terraform_state - Support inventory caching through the ``cache`` options, so that a cached inventory load skips ``terraform init`` and ``terraform state pull``. The cache holds the names, types and instance attributes of the selected resources, not the state file. Caching takes effect where ``cache`` is already enabled for inventory plugins in general, for example through ``ANSIBLE_INVENTORY_CACHE`` or ``[inventory] cache`` (https://github.com/ansible-collections/cloud.terraform/issues/219).
+- terraform - Remove dependency on ``six.integer_types``, use native ``int`` type instead (https://github.com/ansible-collections/cloud.terraform/pull/215).
+
+Bugfixes
+--------
+
+- terraform - honor ``lock`` and ``lock_timeout`` during ``terraform plan`` / check mode instead of always passing ``-lock=true`` (https://github.com/ansible-collections/cloud.terraform/pull/216).
+
 v4.0.0
 ======
 
@@ -69,7 +94,7 @@ v2.1.0
 Release Summary
 ---------------
 
-The cloud.terraform 2.1.0 release includes a new module to ``plan_stash`` and a new inventory plugin ``terraform_state``.
+The cloud.terraform 2.1.0 release includes a new module to plan_stash and a new inventory plugin terraform_state
 
 New Plugins
 -----------

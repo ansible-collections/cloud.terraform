@@ -187,6 +187,7 @@ Parameters
                 </td>
                 <td>
                         <div>Enable statefile locking, if you use a service that accepts locks (such as S3+DynamoDB) to store your statefile.</div>
+                        <div>This option is honored for both <code>terraform plan</code> (including when running with <code>check_mode=true</code>) and <code>terraform apply</code>.</div>
                 </td>
             </tr>
             <tr>
@@ -448,10 +449,13 @@ Parameters
                     <div style="font-style: italic; font-size: small; color: darkgreen">added in 1.0.0</div>
                 </td>
                 <td>
-                        <b>Default:</b><br/><div style="color: blue">"default"</div>
                 </td>
                 <td>
                         <div>The terraform workspace to work with.</div>
+                        <div>A new logic to identify the workspace has been developed, added in version 4.0.0.</div>
+                        <div>When O(workspace) is provided, then this is the value that will be used. The module will raise an error if this value differs from the value set into the cloud block from the terraform config.</div>
+                        <div>When O(workspace) is not provided, then the module will use workspace from the cloud block in the terraform config if defined, or the default workspace behavior of the CLI will be applied.</div>
+                        <div>The default value of the workspace will be the current workspace. added in version 4.0.0.</div>
                 </td>
             </tr>
     </table>
@@ -541,7 +545,7 @@ Examples
 
 Return Values
 -------------
-Common return values are documented `here <https://docs.ansible.com/ansible/latest/reference_appendices/common_return_values.html#common-return-values>`_, the following are the fields unique to this module:
+Common return values are documented `here <https://docs.ansible.com/projects/ansible/latest/reference_appendices/common_return_values.html#common-return-values>`_, the following are the fields unique to this module:
 
 .. raw:: html
 
@@ -637,6 +641,38 @@ Common return values are documented `here <https://docs.ansible.com/ansible/late
             <tr>
                 <td colspan="2">
                     <div class="ansibleOptionAnchor" id="return-"></div>
+                    <b>state</b>
+                    <a class="ansibleOptionLink" href="#return-" title="Permalink to this return value"></a>
+                    <div style="font-size: small">
+                      <span style="color: purple">string</span>
+                    </div>
+                </td>
+                <td>always</td>
+                <td>
+                            <div>The computed state.</div>
+                    <br/>
+                        <div style="font-size: smaller"><b>Sample:</b></div>
+                        <div style="font-size: smaller; color: blue; word-wrap: break-word; word-break: break-all;">present</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="return-"></div>
+                    <b>stderr</b>
+                    <a class="ansibleOptionLink" href="#return-" title="Permalink to this return value"></a>
+                    <div style="font-size: small">
+                      <span style="color: purple">string</span>
+                    </div>
+                </td>
+                <td>always</td>
+                <td>
+                            <div>The terraform apply command standard error.</div>
+                    <br/>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="return-"></div>
                     <b>stdout</b>
                     <a class="ansibleOptionLink" href="#return-" title="Permalink to this return value"></a>
                     <div style="font-size: small">
@@ -647,6 +683,23 @@ Common return values are documented `here <https://docs.ansible.com/ansible/late
                 <td>
                             <div>Full <code>terraform</code> command stdout, in case you want to display it or examine the event log</div>
                     <br/>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="return-"></div>
+                    <b>workspace</b>
+                    <a class="ansibleOptionLink" href="#return-" title="Permalink to this return value"></a>
+                    <div style="font-size: small">
+                      <span style="color: purple">string</span>
+                    </div>
+                </td>
+                <td>always</td>
+                <td>
+                            <div>The terraform  workspace used to deploy resources.</div>
+                    <br/>
+                        <div style="font-size: smaller"><b>Sample:</b></div>
+                        <div style="font-size: smaller; color: blue; word-wrap: break-word; word-break: break-all;">default</div>
                 </td>
             </tr>
     </table>

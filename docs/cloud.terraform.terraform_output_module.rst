@@ -125,7 +125,7 @@ Parameters
                         <div>The path to an existing Terraform state file whose outputs will be listed.</div>
                         <div>If <em>state_file</em> and <em>project_path</em> are not specified, the <code>terraform.tfstate</code> file in the current working directory will be used.</div>
                         <div>The <code>TF_DATA_DIR</code> environment variable is respected.</div>
-                        <div> This option is not compatible for remote states.</div>
+                        <div>This option is not compatible for remote states.</div>
                 </td>
             </tr>
             <tr>
@@ -188,7 +188,7 @@ Examples
 
 Return Values
 -------------
-Common return values are documented `here <https://docs.ansible.com/ansible/latest/reference_appendices/common_return_values.html#common-return-values>`_, the following are the fields unique to this module:
+Common return values are documented `here <https://docs.ansible.com/projects/ansible/latest/reference_appendices/common_return_values.html#common-return-values>`_, the following are the fields unique to this module:
 
 .. raw:: html
 
