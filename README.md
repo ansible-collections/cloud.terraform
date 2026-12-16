@@ -8,9 +8,17 @@ cloud.terraform is intended to support similar automation capabilities consisten
 
 ## Requirements
 
-### Ansible version compatibility
+This collection requires Python 3.11 or later.
 
-This collection requires Ansible Core 2.18 or later and thus Python 3.11 or later.
+<!--start requires_ansible-->
+## Ansible version compatibility
+
+This collection has been tested against the following Ansible versions: **>=2.18.0**.
+
+Plugins and modules within a collection may be tested with only specific Ansible versions.
+A collection may contain metadata that identifies these versions.
+PEP440 is the schema used to describe the versions of Ansible.
+<!--end requires_ansible-->
 
 ## Included content
 <!--start collection content-->
@@ -184,4 +192,5 @@ See the [raw generated changelog](https://github.com/ansible-collections/cloud.t
 GNU General Public License v3.0 or later.
 
 See [LICENSE](https://github.com/ansible-collections/cloud.terraform/blob/stable-5/LICENSE) to see the full text.
+
 
