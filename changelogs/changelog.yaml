@@ -217,4 +217,4 @@ releases:
     - AAP-89502-plan-honor-lock.yml
     - release_summary.yml
     - remove-six-integer-types.yaml
-    release_date: '2026-12-11'
+    release_date: '2026-12-16'
