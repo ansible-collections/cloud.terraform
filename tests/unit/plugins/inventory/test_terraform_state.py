@@ -550,6 +550,59 @@ class TestInventoryModuleQuery:
         )
         self.purge_backend_config_patch.assert_not_called()
 
+    def test__query_with_plugin_paths_and_lockfile(self, inventory_plugin, mocker, tmp_path):
+        self.setup_mockers(mocker)
+        lockfile = tmp_path / ".terraform.lock.hcl"
+        lockfile_content = 'provider "registry.opentofu.org/bpg/proxmox" {\n  version = "0.70.0"\n}\n'
+        lockfile.write_text(lockfile_content, encoding="utf-8")
+
+        copied_lockfile = {}
+
+        def check_lockfile_before_init(**kwargs):
+            temp_dir = self.terraform_commands_cls.call_args[0][1]
+            dest = os.path.join(temp_dir, ".terraform.lock.hcl")
+            assert os.path.isfile(dest)
+            with open(dest, "r", encoding="utf-8") as fh:
+                copied_lockfile["text"] = fh.read()
+
+        self.terraform_commands_cls = mocker.patch(
+            "ansible_collections.cloud.terraform.plugins.inventory.terraform_state.TerraformCommands",
+            return_value=self.terraform_commands,
+        )
+        self.terraform_commands.init.side_effect = check_lockfile_before_init
+
+        plugin_paths = ["/opt/terraform/providers"]
+        assert self.instances == inventory_plugin._query(
+            self.terraform_binary,
+            "s3",
+            None,
+            None,
+            self.search_child_modules,
+            [],
+            plugin_paths=plugin_paths,
+            lockfile=str(lockfile),
+        )
+        assert copied_lockfile["text"] == lockfile_content
+        self.terraform_commands.init.assert_called_once_with(
+            backend_config=None,
+            backend_config_files=None,
+            plugin_paths=plugin_paths,
+        )
+
+    def test__query_missing_lockfile_raises(self, inventory_plugin, mocker, tmp_path):
+        self.setup_mockers(mocker)
+        missing = str(tmp_path / "does-not-exist.lock.hcl")
+        with pytest.raises(TerraformError, match="does not exist"):
+            inventory_plugin._query(
+                self.terraform_binary,
+                "s3",
+                None,
+                None,
+                self.search_child_modules,
+                [],
+                lockfile=missing,
+            )
+
 
 class TestInventoryModuleParse:
     mockers = {}
@@ -738,6 +791,37 @@ class TestInventoryModuleParse:
         validate_bin_patch.assert_not_called()
 
         self.assert_calls(config, super_parse_patch, read_config_data_patch)
+
+    def test_parse_forwards_lockfile_and_plugin_paths(self, inventory_plugin, mocker):
+        config = {
+            "backend_type": "s3",
+            "backend_config": {"bucket": "b"},
+            "binary_path": "tofu",
+            "lockfile": "/repo/.terraform.lock.hcl",
+            "plugin_paths": "/opt/terraform/providers",
+        }
+        mocker.patch(
+            "ansible_collections.cloud.terraform.plugins.inventory.terraform_state.InventoryModule._read_config_data"
+        ).side_effect = lambda _: config
+        mocker.patch(
+            "ansible_collections.cloud.terraform.plugins.inventory.terraform_state.TerraformInventoryPluginBase.parse"
+        )
+        mocker.patch("ansible_collections.cloud.terraform.plugins.inventory.terraform_state.validate_bin_path")
+        inventory_plugin._query = MagicMock(return_value=[])
+        inventory_plugin.create_inventory = MagicMock()
+
+        inventory_plugin.parse(MagicMock(), MagicMock(), "inv.terraform_state.yml", cache=False)
+
+        inventory_plugin._query.assert_called_once_with(
+            "tofu",
+            "s3",
+            {"bucket": "b"},
+            None,
+            False,
+            [],
+            plugin_paths=["/opt/terraform/providers"],
+            lockfile="/repo/.terraform.lock.hcl",
+        )
 
 
 def create_cacheable_resource(name: str) -> TerraformStateResource:
