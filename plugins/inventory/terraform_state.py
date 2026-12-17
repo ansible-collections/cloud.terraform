@@ -60,6 +60,19 @@ options:
     description:
       - The path of a terraform binary to use.
     type: path
+  lockfile:
+    description:
+      - Path to an existing C(.terraform.lock.hcl) dependency lock file to copy into the temporary working directory before C(init).
+      - Pinning provider versions from the root module avoids installing newer or incompatible provider releases during state pulls.
+    type: path
+    version_added: 5.1.0
+  plugin_paths:
+    description:
+      - List of paths containing Terraform plugin executable files.
+      - Passed to C(terraform init) as C(-plugin-dir) so providers are resolved from the given directories instead of the registry.
+    type: list
+    elements: path
+    version_added: 5.1.0
   provider_mapping:
     description:
       - List of custom provider mappings.
@@ -510,6 +523,7 @@ EXAMPLES = r"""
 
 import os
 import re
+import shutil
 from copy import deepcopy
 from dataclasses import dataclass
 from tempfile import TemporaryDirectory
@@ -701,9 +715,15 @@ class InventoryModule(TerraformInventoryPluginBase, Constructable, Cacheable):  
         backend_config_files: Optional[List[str]],
         search_child_modules: bool,
         custom_providers: List[TerraformProviderInstance],
+        plugin_paths: Optional[List[str]] = None,
+        lockfile: Optional[str] = None,
     ) -> List[TerraformStateResource]:
         with TemporaryDirectory() as temp_dir:
             write_terraform_config(backend_type, backend_config, os.path.join(temp_dir, "main.tf"))
+            if lockfile:
+                if not os.path.isfile(lockfile):
+                    raise TerraformError(f"Lockfile '{lockfile}' does not exist or is not a file.")
+                shutil.copy2(lockfile, os.path.join(temp_dir, ".terraform.lock.hcl"))
             terraform = TerraformCommands(module_run_command, temp_dir, terraform_binary, False)
             try:
                 if backend_type.lower() == "cloud":
@@ -714,7 +734,13 @@ class InventoryModule(TerraformInventoryPluginBase, Constructable, Cacheable):  
                     path = os.path.join(temp_dir, "config.tfbackend")
                     if purge_backend_config(backend_config, path):
                         backend_config_files = backend_config_files or [] + [path]
-                terraform.init(backend_config=backend_config, backend_config_files=backend_config_files)
+                init_kwargs: Dict[str, Any] = {
+                    "backend_config": backend_config,
+                    "backend_config_files": backend_config_files,
+                }
+                if plugin_paths:
+                    init_kwargs["plugin_paths"] = plugin_paths
+                terraform.init(**init_kwargs)
                 state_file = terraform.state_pull()
                 if state_file.version != TERRAFORM_STATE_FILE_SUPPORT_VERSION:
                     self.warn(
@@ -772,6 +798,8 @@ class InventoryModule(TerraformInventoryPluginBase, Constructable, Cacheable):  
         backend_type = cfg.get("backend_type")
         provider_mapping = cfg.get("provider_mapping", [])
         terraform_binary = cfg.get("binary_path")
+        lockfile = cfg.get("lockfile")
+        plugin_paths = cfg.get("plugin_paths")
         search_child_modules = cfg.get("search_child_modules", False)
 
         if not backend_type:
@@ -791,6 +819,9 @@ class InventoryModule(TerraformInventoryPluginBase, Constructable, Cacheable):  
         if backend_config_files and not isinstance(backend_config_files, list):
             backend_config_files = [backend_config_files]
 
+        if plugin_paths and not isinstance(plugin_paths, list):
+            plugin_paths = [plugin_paths]
+
         conf_providers = [
             TerraformProviderInstance(provider_name=p["provider_name"], types=p["types"]) for p in provider_mapping
         ]
@@ -809,6 +840,11 @@ class InventoryModule(TerraformInventoryPluginBase, Constructable, Cacheable):  
                 cache_needs_update = True
 
         if instances is None:
+            query_kwargs: Dict[str, Any] = {}
+            if plugin_paths:
+                query_kwargs["plugin_paths"] = plugin_paths
+            if lockfile:
+                query_kwargs["lockfile"] = lockfile
             instances = self._query(
                 terraform_binary,
                 backend_type,
@@ -816,6 +852,7 @@ class InventoryModule(TerraformInventoryPluginBase, Constructable, Cacheable):  
                 backend_config_files,
                 search_child_modules,
                 conf_providers,
+                **query_kwargs,
             )
 
         if cache_needs_update:
