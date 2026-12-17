@@ -20,8 +20,9 @@ Synopsis
 - This plugin works with an existing state file to create an inventory from resources created by cloud providers.
 - The plugin accepts a Terraform backend config to an existing state file or a path to an existing state file.
 - Uses a YAML configuration file that ends with terraform_state.(yml|yaml).
-- To read the state file command ``Terraform show`` is used.
-- Does not support caching.
+- Supports caching. The cache holds the name, type and instance attributes of the resources selected from the state file, not the state file itself. The attributes are the hosts' variables, and include any the state marks sensitive, so keep a persistent cache, such as the one O(cache_connection) points to, where only trusted users can read it.
+- The cache key is the inventory file's path alone. After changing which state or resources the file selects, through the backend options, O(binary_path), O(search_child_modules), O(provider_mapping) or the environment they read, refresh the cache with ``--flush-cache``. O(hostnames) and the constructed options apply to cached resources too, so they need no refresh.
+- The Terraform providers for AWS, Azure and Google Cloud are supported by Red Hat Ansible. Other providers are supported by the community.
 
 
 
@@ -72,7 +73,7 @@ Parameters
                     </td>
                 <td>
                         <div>The absolute path to a configuration file to provide at init state to the -backend-config parameter. This can accept a list of paths to multiple configuration files.</div>
-                        <div>Ignored if backend_type=cloud.</div>
+                        <div>Ignored if O(backend_type=cloud).</div>
                 </td>
             </tr>
             <tr>
@@ -91,7 +92,7 @@ Parameters
                     </td>
                 <td>
                         <div>The Terraform backend type from which the state file will be retrieved.</div>
-                        <div>Use <em>cloud</em> for backend configured using cloud block, see https://developer.hashicorp.com/terraform/cli/cloud/settings#the-cloud-block.</div>
+                        <div>Use V(cloud) for backend configured using cloud block, see <a href='https://developer.hashicorp.com/terraform/cli/cloud/settings#the-cloud-block'>https://developer.hashicorp.com/terraform/cli/cloud/settings#the-cloud-block</a>.</div>
                 </td>
             </tr>
             <tr>
@@ -109,6 +110,126 @@ Parameters
                     </td>
                 <td>
                         <div>The path of a terraform binary to use.</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>cache</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">boolean</span>
+                    </div>
+                </td>
+                <td>
+                        <ul style="margin: 0; padding: 0"><b>Choices:</b>
+                                    <li><div style="color: blue"><b>no</b>&nbsp;&larr;</div></li>
+                                    <li>yes</li>
+                        </ul>
+                </td>
+                    <td>
+                            <div> ini entries:
+                                    <p>[inventory]<br>cache = no</p>
+                            </div>
+                                <div>env:ANSIBLE_INVENTORY_CACHE</div>
+                    </td>
+                <td>
+                        <div>Toggle to enable/disable the caching of the inventory&#x27;s source data, requires a cache plugin setup to work.</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>cache_connection</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">string</span>
+                    </div>
+                </td>
+                <td>
+                </td>
+                    <td>
+                            <div> ini entries:
+                                    <p>[defaults]<br>fact_caching_connection = VALUE</p>
+                                    <p>[inventory]<br>cache_connection = VALUE</p>
+                            </div>
+                                <div>env:ANSIBLE_CACHE_PLUGIN_CONNECTION</div>
+                                <div>env:ANSIBLE_INVENTORY_CACHE_CONNECTION</div>
+                    </td>
+                <td>
+                        <div>Cache connection data or path, read cache plugin documentation for specifics.</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>cache_plugin</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">string</span>
+                    </div>
+                </td>
+                <td>
+                        <b>Default:</b><br/><div style="color: blue">"memory"</div>
+                </td>
+                    <td>
+                            <div> ini entries:
+                                    <p>[defaults]<br>fact_caching = memory</p>
+                                    <p>[inventory]<br>cache_plugin = memory</p>
+                            </div>
+                                <div>env:ANSIBLE_CACHE_PLUGIN</div>
+                                <div>env:ANSIBLE_INVENTORY_CACHE_PLUGIN</div>
+                    </td>
+                <td>
+                        <div>Cache plugin to use for the inventory&#x27;s source data.</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>cache_prefix</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">-</span>
+                    </div>
+                </td>
+                <td>
+                        <b>Default:</b><br/><div style="color: blue">"ansible_inventory_"</div>
+                </td>
+                    <td>
+                            <div> ini entries:
+                                    <p>[defaults]<br>fact_caching_prefix = ansible_inventory_</p>
+                                    <p>[inventory]<br>cache_prefix = ansible_inventory_</p>
+                            </div>
+                                <div>env:ANSIBLE_CACHE_PLUGIN_PREFIX</div>
+                                <div>env:ANSIBLE_INVENTORY_CACHE_PLUGIN_PREFIX</div>
+                    </td>
+                <td>
+                        <div>Prefix to use for cache plugin files/tables</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>cache_timeout</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">integer</span>
+                    </div>
+                </td>
+                <td>
+                        <b>Default:</b><br/><div style="color: blue">3600</div>
+                </td>
+                    <td>
+                            <div> ini entries:
+                                    <p>[defaults]<br>fact_caching_timeout = 3600</p>
+                                    <p>[inventory]<br>cache_timeout = 3600</p>
+                            </div>
+                                <div>env:ANSIBLE_CACHE_PLUGIN_TIMEOUT</div>
+                                <div>env:ANSIBLE_INVENTORY_CACHE_TIMEOUT</div>
+                    </td>
+                <td>
+                        <div>Cache duration in seconds</div>
                 </td>
             </tr>
             <tr>
@@ -414,6 +535,66 @@ Parameters
                         <div>This should always be <code>cloud.terraform.terraform_state</code>.</div>
                 </td>
             </tr>
+            <tr>
+                <td colspan="2">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>provider_mapping</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">list</span>
+                         / <span style="color: purple">elements=dictionary</span>
+                    </div>
+                    <div style="font-style: italic; font-size: small; color: darkgreen">added in 3.1.0</div>
+                </td>
+                <td>
+                        <b>Default:</b><br/><div style="color: blue">[]</div>
+                </td>
+                    <td>
+                    </td>
+                <td>
+                        <div>List of custom provider mappings.</div>
+                </td>
+            </tr>
+                                <tr>
+                    <td class="elbow-placeholder"></td>
+                <td colspan="1">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>provider_name</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">string</span>
+                         / <span style="color: red">required</span>
+                    </div>
+                </td>
+                <td>
+                </td>
+                    <td>
+                    </td>
+                <td>
+                        <div>Terraform provider name</div>
+                </td>
+            </tr>
+            <tr>
+                    <td class="elbow-placeholder"></td>
+                <td colspan="1">
+                    <div class="ansibleOptionAnchor" id="parameter-"></div>
+                    <b>types</b>
+                    <a class="ansibleOptionLink" href="#parameter-" title="Permalink to this option"></a>
+                    <div style="font-size: small">
+                        <span style="color: purple">list</span>
+                         / <span style="color: purple">elements=string</span>
+                         / <span style="color: red">required</span>
+                    </div>
+                </td>
+                <td>
+                </td>
+                    <td>
+                    </td>
+                <td>
+                        <div>A list of terraform resources should be added to the inventory.</div>
+                </td>
+            </tr>
+
             <tr>
                 <td colspan="2">
                     <div class="ansibleOptionAnchor" id="parameter-"></div>
@@ -781,6 +962,60 @@ Examples
       # |  |  |--{terraform_labels = {}}
       # |  |  |--{timeouts = None}
       # |  |  |--{zone = us-east1-c}
+
+    # Example using custom terraform providers
+    - name: Using DigitalOcean provider definition
+      plugin: cloud.terraform.terraform_state
+      backend_type: s3
+      backend_config:
+        region: us-east-1
+        key: terraform/state
+        bucket: my-sample-bucket
+      hostnames:
+        - id
+      groups:
+        nyc: region == 'nyc3'
+      provider_mapping:
+        - provider_name: registry.terraform.io/digitalocean/digitalocean
+          types:
+            - digitalocean_droplet
+
+      # Running command `ansible-inventory -i digitalocean_terraform_state.yaml --graph --vars` would then produce the inventory:
+      # #all:
+      #  |--@ungrouped:
+      #  |--@nyc:
+      #  |  |--422579352
+      #  |  |  |--{backups = False}
+      #  |  |  |--{created_at = 2024-05-31T21:21:31Z}
+      #  |  |  |--{disk = 25}
+      #  |  |  |--{droplet_agent = None}
+      #  |  |  |--{graceful_shutdown = False}
+      #  |  |  |--{id = 422579352}
+      #  |  |  |--{image = ubuntu-24-04-x64}
+      #  |  |  |--{ipv4_address = 138.197.0.49}
+      #  |  |  |--{ipv4_address_private = 10.132.0.2}
+      #  |  |  |--{ipv6 = False}
+      #  |  |  |--{ipv6_address = }
+      #  |  |  |--{locked = False}
+      #  |  |  |--{memory = 1024}
+      #  |  |  |--{monitoring = False}
+      #  |  |  |--{name = web-1}
+      #  |  |  |--{price_hourly = 0.00893}
+      #  |  |  |--{price_monthly = 6}
+      #  |  |  |--{private_networking = True}
+      #  |  |  |--{region = nyc3}
+      #  |  |  |--{resize_disk = True}
+      #  |  |  |--{size = s-1vcpu-1gb}
+      #  |  |  |--{ssh_keys = None}
+      #  |  |  |--{status = active}
+      #  |  |  |--{tags = None}
+      #  |  |  |--{timeouts = None}
+      #  |  |  |--{urn = do:droplet:422579352}
+      #  |  |  |--{user_data = None}
+      #  |  |  |--{vcpus = 1}
+      #  |  |  |--{volume_ids = []}
+      #  |  |  |--{vpc_uuid = 9bdd6e60-dc84-11e8-80bc-3cfdfea9fba1}
+
     # Using the remote backend (see below the corresponding Terraform configuration)
     # terraform {
     #   backend "remote" {
@@ -820,6 +1055,19 @@ Examples
         organization: redhat
         workspaces:
           name: ansible
+
+    # Example caching the selected resources for an hour, so that inventory loads skip init and state pull
+    - name: Using the inventory cache
+      plugin: cloud.terraform.terraform_state
+      backend_type: s3
+      backend_config:
+        region: us-east-1
+        key: terraform/state
+        bucket: my-sample-bucket
+      cache: true
+      cache_plugin: ansible.builtin.jsonfile
+      cache_connection: ~/.cache/ansible/terraform_state
+      cache_timeout: 3600
 
 
 

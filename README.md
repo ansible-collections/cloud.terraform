@@ -8,9 +8,38 @@ cloud.terraform is intended to support similar automation capabilities consisten
 
 ## Requirements
 
-### Ansible version compatibility
+### Python
 
-This collection requires Ansible Core 2.18 or later and thus Python 3.11 or later.
+This collection requires Python 3.11 or later.
+
+### Terraform CLI
+
+The Terraform CLI is not bundled with this collection and must be installed separately. See HashiCorp's [Install Terraform](https://developer.hashicorp.com/terraform/install) documentation.
+
+All content in this collection except the `plan_stash` module runs the `terraform` binary, which must be available wherever that content executes:
+
+Content | Executes on | Requires the Terraform CLI
+--- | --- | ---
+`terraform`, `terraform_output` modules | managed node | on the managed node
+`terraform_provider`, `terraform_state` inventory plugins | controller | on the controller
+`tf_output` lookup plugin | controller | on the controller
+`plan_stash` module | managed node | not required
+
+The binary is resolved from `PATH` by default. Use the `binary_path` option to point at a specific executable.
+
+This collection does not enforce a minimum Terraform CLI version. Integration tests are run against Terraform 1.6.3; other versions are expected to work but are not covered by CI. Terraform features used by your own configuration may impose their own version requirements.
+
+> **Note:** The default execution environment in Ansible Automation Platform does not include a Terraform binary, because of [Terraform licensing restrictions](https://www.hashicorp.com/license-faq). To use this collection in AAP you must build an execution environment that contains one; see [Using cloud.terraform in AAP](https://github.com/ansible-collections/cloud.terraform/blob/main/docs/docsite/rst/guide_aap.rst).
+
+<!--start requires_ansible-->
+## Ansible version compatibility
+
+This collection has been tested against the following Ansible versions: **>=2.18.0**.
+
+Plugins and modules within a collection may be tested with only specific Ansible versions.
+A collection may contain metadata that identifies these versions.
+PEP440 is the schema used to describe the versions of Ansible.
+<!--end requires_ansible-->
 
 ## Included content
 <!--start collection content-->
@@ -54,7 +83,7 @@ A specific version of the collection can be installed by using the `version` key
 ---
 collections:
   - name: cloud.terraform
-    version: 4.0.0
+    version: 5.0.0
 ```
 
 ## Use Cases
@@ -184,4 +213,5 @@ See the [raw generated changelog](https://github.com/ansible-collections/cloud.t
 GNU General Public License v3.0 or later.
 
 See [LICENSE](https://github.com/ansible-collections/cloud.terraform/blob/main/LICENSE) to see the full text.
+
 

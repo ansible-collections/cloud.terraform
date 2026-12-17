@@ -31,10 +31,10 @@
   assert:
     that: not stat.stat.exists
 
-- name: Terraform in planned mode
+- name: Terraform in planned mode (state=present and check_mode=true)
   cloud.terraform.terraform:
     project_path: "{{ test_basedir }}"
-    state: planned
+    state: present
     plan_file: "my-first-plan.tfplan"
     force_init: true
   register: terraform_result
