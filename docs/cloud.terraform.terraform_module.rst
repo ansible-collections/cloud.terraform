@@ -256,7 +256,7 @@ Parameters
                 </td>
                 <td>
                         <div>The path to a Terraform plan file to apply or generate.</div>
-                        <div>When &#x27;check_mode&#x27; is set to <code>True</code> or <em>state=planned</em>, a Terraform plan file will be generated and saved into the specified location.</div>
+                        <div>When &#x27;check_mode&#x27; is set to <code>True</code>, a Terraform plan file will be generated and saved into the specified location.</div>
                         <div>When &#x27;check_mode&#x27; is set to <em>False</em> and <em>state</em> is set to either <code>present</code> or <code>absent</code>, The existing Terraform plan file will be applied.</div>
                 </td>
             </tr>
@@ -353,12 +353,10 @@ Parameters
                         <ul style="margin: 0; padding: 0"><b>Choices:</b>
                                     <li><div style="color: blue"><b>present</b>&nbsp;&larr;</div></li>
                                     <li>absent</li>
-                                    <li>planned</li>
                         </ul>
                 </td>
                 <td>
                         <div>Goal state of given stage/project.</div>
-                        <div>Option `planned` is deprecated. Its function is equivalent to running the module in check mode.</div>
                 </td>
             </tr>
             <tr>
