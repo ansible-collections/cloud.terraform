@@ -1,0 +1,2 @@
+bugfixes:
+  - inventory plugins and output plugins - resolve a relative ``binary_path`` against the directory Ansible was started in, so Terraform is found when commands run in ``project_path`` (https://github.com/ansible-collections/cloud.terraform/issues/212).

@@ -6,7 +6,7 @@ from typing import List, Optional, Union, cast
 from ansible.module_utils.common.text.converters import to_text
 from ansible.module_utils.compat.version import LooseVersion
 from ansible_collections.cloud.terraform.plugins.module_utils.errors import TerraformError, TerraformWarning
-from ansible_collections.cloud.terraform.plugins.module_utils.terraform_commands import TerraformCommands
+from ansible_collections.cloud.terraform.plugins.module_utils.terraform_commands import TerraformCommands, resolve_binary_path
 from ansible_collections.cloud.terraform.plugins.module_utils.types import (
     AnsibleRunCommandType,
     TJsonBareValue,
@@ -32,6 +32,7 @@ def get_outputs(
     name: Optional[str] = None,
     workspace: Optional[str] = None,
 ) -> Union[TJsonObject, TJsonBareValue]:
+    terraform_binary = resolve_binary_path(terraform_binary)
     outputs_command = [terraform_binary, "output", "-no-color", "-{0}".format(output_format)]
     outputs_command += get_state_args(state_file) + ([name] if name else [])
     if workspace:

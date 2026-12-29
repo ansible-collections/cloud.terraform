@@ -14,6 +14,20 @@ from ansible_collections.cloud.terraform.plugins.module_utils.models import (
 from ansible_collections.cloud.terraform.plugins.module_utils.types import AnsibleRunCommandType
 
 
+def resolve_binary_path(binary_path: str) -> str:
+    """Return an absolute path for a relative path to a Terraform binary.
+
+    Commands run with cwd=project_path, so a relative path such as
+    ../bin/tf.sh would otherwise be looked up from the project directory
+    instead of the directory Ansible was started in, where it was validated.
+    A bare executable name such as terraform is left unchanged so it is
+    still found on PATH.
+    """
+    if binary_path and not os.path.isabs(binary_path) and os.path.dirname(binary_path):
+        return os.path.abspath(binary_path)
+    return binary_path
+
+
 class WorkspaceCommand(enum.Enum):
     NEW = "new"
     SELECT = "select"
@@ -40,7 +54,7 @@ class TerraformCommands:
     ):
         self.run_command_fp = run_command_fp
         self.project_path = project_path
-        self.binary_path = binary_path
+        self.binary_path = resolve_binary_path(binary_path)
         self.check_mode = check_mode
         self.tfworkspace = workspace
 
