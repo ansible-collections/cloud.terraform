@@ -1,0 +1,2 @@
+minor_changes:
+  - terraform_state inventory plugin - add ``lockfile`` and ``plugin_paths`` options so ``init`` can reuse the root module's pinned provider versions or a local provider directory instead of downloading the latest provider releases (https://github.com/ansible-collections/cloud.terraform/issues/222).
