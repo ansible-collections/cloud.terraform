@@ -823,6 +823,50 @@ class TestInventoryModuleParse:
             lockfile="/repo/.terraform.lock.hcl",
         )
 
+    def test_parse_expands_relative_and_tilde_lockfile_and_plugin_paths(
+        self, inventory_plugin, mocker, tmp_path, monkeypatch
+    ):
+        work_dir = tmp_path / "work"
+        home_dir = tmp_path / "home"
+        work_dir.mkdir()
+        home_dir.mkdir()
+        monkeypatch.chdir(work_dir)
+        monkeypatch.setenv("HOME", str(home_dir))
+
+        config = {
+            "backend_type": "s3",
+            "backend_config": {"bucket": "b"},
+            "binary_path": "tofu",
+            "lockfile": "~/lock.hcl",
+            "plugin_paths": ["providers", "~/extra-providers", "/opt/terraform/providers"],
+        }
+        mocker.patch(
+            "ansible_collections.cloud.terraform.plugins.inventory.terraform_state.InventoryModule._read_config_data"
+        ).side_effect = lambda _: config
+        mocker.patch(
+            "ansible_collections.cloud.terraform.plugins.inventory.terraform_state.TerraformInventoryPluginBase.parse"
+        )
+        mocker.patch("ansible_collections.cloud.terraform.plugins.inventory.terraform_state.validate_bin_path")
+        inventory_plugin._query = MagicMock(return_value=[])
+        inventory_plugin.create_inventory = MagicMock()
+
+        inventory_plugin.parse(MagicMock(), MagicMock(), "inv.terraform_state.yml", cache=False)
+
+        inventory_plugin._query.assert_called_once_with(
+            "tofu",
+            "s3",
+            {"bucket": "b"},
+            None,
+            False,
+            [],
+            plugin_paths=[
+                str(work_dir / "providers"),
+                str(home_dir / "extra-providers"),
+                "/opt/terraform/providers",
+            ],
+            lockfile=str(home_dir / "lock.hcl"),
+        )
+
 
 def create_cacheable_resource(name: str) -> TerraformStateResource:
     return TerraformStateResource(

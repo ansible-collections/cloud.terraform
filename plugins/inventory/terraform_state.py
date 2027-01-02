@@ -819,8 +819,13 @@ class InventoryModule(TerraformInventoryPluginBase, Constructable, Cacheable):  
         if backend_config_files and not isinstance(backend_config_files, list):
             backend_config_files = [backend_config_files]
 
+        if lockfile:
+            lockfile = os.path.abspath(os.path.expanduser(lockfile))
+
         if plugin_paths and not isinstance(plugin_paths, list):
             plugin_paths = [plugin_paths]
+        if plugin_paths:
+            plugin_paths = [os.path.abspath(os.path.expanduser(p)) for p in plugin_paths]
 
         conf_providers = [
             TerraformProviderInstance(provider_name=p["provider_name"], types=p["types"]) for p in provider_mapping
